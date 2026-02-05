@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Arial', sans-serif;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #111;
+  color: white;
+}
+
+.scene {
+  display: none;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  animation: fadeIn 1s ease;
+}
+
+.scene.active {
+  display: flex;
+}
+
+button {
+  padding: 12px 24px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: pink;
+  color: #000;
+  margin-top: 20px;
+}
+
+input {
+  padding: 12px;
+  border-radius: 6px;
+  border: none;
+  width: 220px;
+  margin-top: 15px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Celebration */
+#celebration {
+  background: url('happybirthday.jpg') center/cover no-repeat;
+}
+
+.cake {
+  position: relative;
+  width: 220px;
+}
+
+.fire {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  animation: flicker 0.3s infinite alternate;
+}
+
+@keyframes flicker {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.1); }
+}
+
+/* Gift */
+.gift {
+  font-size: 120px;
+  animation: shake 1s infinite;
+  cursor: pointer;
+}
+
+@keyframes shake {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(2deg); }
+  50% { transform: rotate(-2deg); }
+  75% { transform: rotate(2deg); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Scene 1 -->
+<div class="scene active" id="scene1">
+  <h1>Welcome 💖</h1>
+  <p>A special surprise is waiting for you</p>
+  <input type="text" id="nameInput" placeholder="Enter your name">
+  <button onclick="goScene(2)">Continue</button>
+</div>
+
+<!-- Scene 2 -->
+<div class="scene" id="scene2">
+  <h2 id="questionText"></h2>
+  <button onclick="goScene(3)">Yes 🎉</button>
+  <button onclick="goScene(3)">No 😊</button>
+</div>
+
+<!-- Scene 3 -->
+<div class="scene" id="celebration">
+  <audio id="music" src="happy_birthday.mp3"></audio>
+  <img src="cake.png" class="cake">
+  <img src="fire.png" class="fire" id="fire">
+  <button onclick="goScene(4)">Continue</button>
+</div>
+
+<!-- Scene 4 -->
+<div class="scene" id="scene4">
+  <p id="prayText"></p>
+  <button id="amiinBtn" style="display:none" onclick="goScene(5)">Ameen 🤍</button>
+</div>
+
+<!-- Scene 5 -->
+<div class="scene" id="scene5">
+  <h2>Make a wish ✨</h2>
+  <button onclick="blowCandle()">Blow the Candles 🎂</button>
+</div>
+
+<!-- Scene 6 -->
+<div class="scene" id="scene6">
+  <div class="gift" onclick="openGift()">🎁</div>
+  <p id="giftText" style="display:none; margin-top:20px;">
+    This gift is full of love 💕<br>Happy Birthday 🎉
+  </p>
+</div>
+
+<script>
+let currentScene = 1;
+let prayers = [
+  "May you always be healthy 🤲",
+  "May all your efforts be smooth and successful ✨",
+  "May you become even more beautiful and kind-hearted 💖"
+];
+let prayIndex = 0;
+
+function goScene(n) {
+  document.getElementById("scene" + currentScene)?.classList.remove("active");
+  document.getElementById("celebration")?.classList.remove("active");
+  currentScene = n;
+
+  if (n === 2) {
+    let name = document.getElementById("nameInput").value || "Friend";
+    document.getElementById("questionText").innerText =
+      `Hi, ${name} 👋\nIs today your birthday?`;
+  }
+
+  if (n === 3) {
+    document.getElementById("celebration").classList.add("active");
+    document.getElementById("music").play();
+    return;
+  }
+
+  document.getElementById("scene" + n).classList.add("active");
+
+  if (n === 4) startPrayer();
+}
+
+function startPrayer() {
+  prayIndex = 0;
+  document.getElementById("prayText").innerText = "";
+  document.getElementById("amiinBtn").style.display = "none";
+
+  let interval = setInterval(() => {
+    document.getElementById("prayText").innerText = prayers[prayIndex];
+    prayIndex++;
+    if (prayIndex >= prayers.length) {
+      clearInterval(interval);
+      document.getElementById("amiinBtn").style.display = "inline-block";
+    }
+  }, 2000);
+}
+
+function blowCandle() {
+  document.getElementById("fire").style.display = "none";
+  goScene(6);
+}
+
+function openGift() {
+  document.querySelector(".gift").style.animation = "none";
+  document.getElementById("giftText").style.display = "block";
+}
+</script>
+
+</body>
+</html>
